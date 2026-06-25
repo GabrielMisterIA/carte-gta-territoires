@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carte GTA V — Territoires</title>
+  <link rel="stylesheet" href="libs/leaflet.css" />
+  <link rel="stylesheet" href="libs/leaflet.draw.css" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="map"></div>
+
+    <aside id="panel">
+      <header class="panel-head">
+        <h1>Territoires <span>GTA&nbsp;V</span></h1>
+        <button id="collapse" title="Réduire le panneau">⟩</button>
+      </header>
+
+      <section class="block">
+        <label class="block-title">Fond de carte</label>
+        <div class="seg" id="layer-switch">
+          <button data-layer="satellite" class="active">Satellite</button>
+          <button data-layer="atlas">Atlas</button>
+          <button data-layer="roadmap">Routier</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <label class="block-title">Tracer une zone</label>
+        <div class="draw-btns">
+          <button id="draw-free" class="draw-btn" title="Maintiens le clic et dessine le contour à main levée">✏️ Crayon (main levée)</button>
+        </div>
+        <div class="draw-btns">
+          <button id="draw-poly" class="draw-btn alt" title="Cliquer point par point, puis fermer sur le 1er point">⬡ Polygone</button>
+          <button id="draw-rect" class="draw-btn alt" title="Glisser pour tracer un rectangle">▭ Rectangle</button>
+        </div>
+        <p class="hint" id="draw-hint">Avec le crayon : maintiens le clic et trace le contour, relâche pour fermer la zone (le tracé est lissé automatiquement). Zoome pour plus de précision.</p>
+      </section>
+
+      <section class="block">
+        <div class="block-title-row">
+          <label class="block-title">Propriétaires</label>
+          <button id="show-all" class="mini" title="Tout afficher">Tout afficher</button>
+        </div>
+        <div id="legend" class="legend"></div>
+        <p id="legend-empty" class="hint">Aucun territoire pour l'instant. Utilise les outils de dessin
+          (en haut à gauche de la carte) pour tracer une zone.</p>
+      </section>
+
+      <section class="block grow">
+        <div class="block-title-row">
+          <label class="block-title">Zones (<span id="zone-count">0</span>)</label>
+          <input id="search" type="search" placeholder="Filtrer…" />
+        </div>
+        <div id="zone-list" class="zone-list"></div>
+      </section>
+
+      <section class="block io">
+        <button id="export" class="io-btn">⤓ Exporter</button>
+        <button id="import" class="io-btn">⤒ Importer</button>
+        <button id="reset" class="io-btn danger">Réinitialiser</button>
+        <input id="import-file" type="file" accept="application/json" hidden />
+      </section>
+
+      <footer class="panel-foot">
+        <span id="sync-dot" class="sync-dot"></span>
+        <span id="save-state">Connexion…</span>
+        <button id="change-pw" class="mini" title="Changer le mot de passe partagé">🔑</button>
+      </footer>
+    </aside>
+
+    <button id="expand" title="Afficher le panneau" hidden>⟨</button>
+  </div>
+
+  <!-- Écran de connexion (mot de passe partagé) -->
+  <div id="auth" class="modal-overlay">
+    <div class="modal auth-modal">
+      <h2>Territoires <span style="color:var(--accent)">GTA&nbsp;V</span></h2>
+      <p class="auth-intro">Carte partagée entre plusieurs utilisateurs.<br>Entre le mot de passe commun pour accéder.</p>
+      <form id="auth-form">
+        <input id="auth-pw" type="password" autocomplete="current-password" placeholder="Mot de passe" />
+        <div id="auth-err" class="auth-err" hidden>Mot de passe incorrect.</div>
+        <button class="primary" type="submit" style="width:100%">Entrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal d'édition d'une zone -->
+  <div id="modal" class="modal-overlay" hidden>
+    <div class="modal">
+      <h2 id="modal-title">Nouvelle zone</h2>
+      <form id="zone-form">
+        <label>Propriétaire
+          <input id="f-owner" list="owners-list" autocomplete="off" placeholder="ex : Famille Madrazo" required />
+          <datalist id="owners-list"></datalist>
+        </label>
+        <label>Nom de la zone <span class="opt">(facultatif)</span>
+          <input id="f-label" autocomplete="off" placeholder="ex : Villa principale" />
+        </label>
+        <label>Couleur
+          <div class="color-row">
+            <input id="f-color" type="color" value="#22c55e" />
+            <div id="swatches" class="swatches"></div>
+          </div>
+        </label>
+        <label>Note <span class="opt">(facultatif)</span>
+          <textarea id="f-note" rows="2" placeholder="Détails, légende…"></textarea>
+        </label>
+        <label class="range-row">Opacité du remplissage
+          <input id="f-opacity" type="range" min="0" max="0.8" step="0.05" value="0.35" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel" class="ghost">Annuler</button>
+          <button type="submit" class="primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="libs/leaflet.js"></script>
+  <script src="libs/leaflet.draw.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
